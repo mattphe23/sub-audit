@@ -1,79 +1,48 @@
-# sub-audit
+# SubCert Tracker
 
-A subscription auditing tool to track, categorize, and optimize recurring expenses.
+Subcontractor insurance certificate (COI) compliance tool for contractors. Track WC and GL coverage, collect certificates via secure upload links, and export records for workers' comp audit defense.
 
-## Overview
+**The active application lives in [`subcert-tracker/`](subcert-tracker/).**
 
-Sub-Audit helps businesses and individuals identify, track, and optimize their subscription and recurring expenses. Connect your bank/credit card data, auto-categorize subscriptions, surface redundant or unused services, and get actionable cost-saving insights.
-
-## Features
-
-- **Subscription Detection** — Auto-detect recurring charges from transaction history
-- **Categorization** — Tag subscriptions by type (SaaS, media, infrastructure, etc.)
-- **Renewal Alerts** — Get notified before renewals hit
-- **Cost Analysis** — Monthly/annual spend breakdowns with trend charts
-- **Optimization Suggestions** — Flag unused, redundant, or overpriced subscriptions
-- **Team Management** — Track per-user or per-department subscription ownership
-
-## Tech Stack
-
-- **Frontend:** React + TypeScript + Vite
-- **Backend:** Node.js + Express
-- **Database:** PostgreSQL (via Prisma ORM)
-- **Auth:** JWT + refresh tokens
-- **Payments:** Stripe
-- **Deployment:** Railway
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js >= 18
-- PostgreSQL >= 14
-- npm or yarn
-
-### Installation
+## Quick start
 
 ```bash
-# Clone the repo
-git clone https://github.com/mattphe23/sub-audit.git
-cd sub-audit
-
-# Install dependencies
+cd subcert-tracker
+cp .env.example .env.local
 npm install
-
-# Copy env vars
-cp .env.example .env
-# Fill in your values in .env
-
-# Run database migrations
-npm run db:migrate
-
-# Start development server
 npm run dev
 ```
 
-### Environment Variables
+Open [http://localhost:3000](http://localhost:3000).
 
-See `.env.example` for all required variables.
+### Supabase setup (required)
 
-## Project Structure
+1. Create a project at [supabase.com](https://supabase.com)
+2. Run `subcert-tracker/supabase/schema.sql` in the SQL editor
+3. Create a Storage bucket named `coi-documents` (private)
+4. Enable Email auth under Authentication → Providers
+5. Add your Supabase URL, anon key, and service role key to `subcert-tracker/.env.local`
+
+See [`subcert-tracker/README.md`](subcert-tracker/README.md) for full documentation.
+
+## Repository structure
 
 ```
-sub-audit/
-├── client/          # React frontend (Vite + TypeScript)
-├── server/          # Express backend
-│   ├── routes/      # API route handlers
-│   ├── services/    # Business logic
-│   ├── middleware/  # Auth, error handling, etc.
-│   └── prisma/      # Database schema & migrations
-├── shared/          # Shared types/utils between client & server
-└── docs/            # Architecture docs
+.
+├── subcert-tracker/     # Active app (Next.js + Supabase)
+├── archive/             # Archived legacy scaffold docs
+└── README.md            # This file
 ```
 
-## Contributing
+## Tech stack
 
-PRs welcome. Please open an issue first to discuss significant changes.
+- **Framework:** Next.js (App Router) + TypeScript
+- **UI:** Tailwind CSS + shadcn/ui
+- **Backend:** Supabase (auth, PostgreSQL, file storage)
+
+## Legacy code
+
+An earlier Express + Vite + Prisma scaffold ("sub-audit") was removed from this repo. See [`archive/legacy-sub-audit/`](archive/legacy-sub-audit/) for context. Old code is still available in git history.
 
 ## License
 
