@@ -56,7 +56,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 > Email and SMS sending are stubbed during the pilot. Use Copy Request Link instead.
 
-If upgrading an existing database, run `supabase/migrations/20260617_pilot_fields.sql`.
+If upgrading an existing database, run `supabase/migrations/20260617_pilot_fields.sql` and `supabase/migrations/20260617_public_upload_metadata.sql`.
 
 ## Pages
 

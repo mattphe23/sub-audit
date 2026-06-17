@@ -56,12 +56,26 @@ export interface Subcontractor {
   updated_at: string;
 }
 
+export type SubmitterType = 'subcontractor' | 'insurance_agent' | 'contractor_admin';
+
+export const SUBMITTER_TYPE_LABELS: Record<SubmitterType, string> = {
+  subcontractor: 'Subcontractor',
+  insurance_agent: 'Insurance Agent / Broker',
+  contractor_admin: 'Contractor Admin',
+};
+
 export interface ComplianceRequest {
   id: string;
   subcontractor_id: string;
   token: string;
   status: 'pending' | 'submitted' | 'expired';
   message: string | null;
+  agent_name: string | null;
+  agent_email: string | null;
+  agent_phone: string | null;
+  agent_referral_at: string | null;
+  referral_submitter_name: string | null;
+  referral_submitter_email: string | null;
   requested_at: string;
   submitted_at: string | null;
   expires_at: string;
@@ -77,6 +91,14 @@ export interface Document {
   file_size: number | null;
   uploaded_at: string;
   uploaded_by: string | null;
+  submitter_type: SubmitterType | null;
+  submitter_name: string | null;
+  submitter_email: string | null;
+  submitter_phone: string | null;
+  agency_name: string | null;
+  agent_name: string | null;
+  agent_email: string | null;
+  agent_phone: string | null;
   review_status: 'pending' | 'approved' | 'rejected';
   reviewed_at: string | null;
   reviewed_by: string | null;

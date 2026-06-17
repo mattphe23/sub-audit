@@ -6,6 +6,8 @@ import { Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { reviewDocument } from '@/app/actions/coverage';
+import type { Document, SubmitterType } from '@/lib/types';
+import { SUBMITTER_TYPE_LABELS } from '@/lib/types';
 
 export function DocumentReviewActions({
   documentId,
@@ -48,31 +50,62 @@ export function DocumentReviewActions({
   );
 }
 
+function SubmitterInfo({ doc }: { doc: Document }) {
+  const hasSubmitter = doc.submitter_name || doc.submitter_email || doc.submitter_type;
+  const hasAgent = doc.agent_name || doc.agent_email || doc.agent_phone;
+
+  if (!hasSubmitter && !hasAgent) {
+    return doc.uploaded_by ? (
+      <p className="text-xs text-slate-400">Uploaded by {doc.uploaded_by}</p>
+    ) : null;
+  }
+
+  return (
+    <div className="mt-2 space-y-1 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">
+      {hasSubmitter && (
+        <p>
+          <span className="font-medium text-slate-700">Submitted by:</span>{' '}
+          {doc.submitter_type
+            ? SUBMITTER_TYPE_LABELS[doc.submitter_type as SubmitterType]
+            : 'Unknown'}
+          {doc.submitter_name ? ` — ${doc.submitter_name}` : ''}
+          {doc.submitter_email ? ` (${doc.submitter_email})` : ''}
+          {doc.submitter_phone ? ` · ${doc.submitter_phone}` : ''}
+          {doc.agency_name ? ` · ${doc.agency_name}` : ''}
+        </p>
+      )}
+      {hasAgent && (
+        <p>
+          <span className="font-medium text-slate-700">Agent contact:</span>{' '}
+          {[doc.agent_name, doc.agent_email, doc.agent_phone].filter(Boolean).join(' · ')}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function DocumentReviewCard({
   doc,
   subcontractorName,
 }: {
-  doc: {
-    id: string;
-    subcontractor_id: string;
-    file_name: string;
-    uploaded_at: string;
-    uploaded_by: string | null;
-    review_status: string;
-  };
+  doc: Document;
   subcontractorName: string;
 }) {
   return (
     <Card>
-      <CardContent className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+      <CardContent className="flex flex-col gap-4 py-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1">
           <p className="font-medium">{doc.file_name}</p>
           <p className="text-sm text-slate-500">
             {subcontractorName} · {format(new Date(doc.uploaded_at), 'MMM d, yyyy h:mm a')}
           </p>
-          {doc.uploaded_by && (
-            <p className="text-xs text-slate-400">Uploaded by {doc.uploaded_by}</p>
+          {doc.file_type && (
+            <p className="text-xs text-slate-400">
+              {doc.file_type}
+              {doc.file_size ? ` · ${(doc.file_size / 1024).toFixed(0)} KB` : ''}
+            </p>
           )}
+          <SubmitterInfo doc={doc} />
         </div>
         {doc.review_status === 'pending' ? (
           <DocumentReviewActions
