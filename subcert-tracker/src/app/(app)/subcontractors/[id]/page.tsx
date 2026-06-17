@@ -1,17 +1,17 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { format } from 'date-fns';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { ButtonLink } from '@/components/button-link';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { StatusBadge } from '@/components/status-badge';
 import { RequestUploadLink } from '@/components/request-upload-link';
+import { CopyRequestLink } from '@/components/copy-request-link';
 import { CoverageForm } from '@/components/coverage-form';
 import { createClient } from '@/lib/supabase/server';
 import { getOrCreateCompany } from '@/lib/data';
+import { getSubcontractorDisplayName } from '@/lib/subcontractor';
 
 export default async function SubcontractorDetailPage({
   params,
@@ -60,11 +60,14 @@ export default async function SubcontractorDetailPage({
             <ArrowLeft className="mr-1 h-4 w-4" />
             Back
           </ButtonLink>
-          <h1 className="text-2xl font-semibold text-slate-900">{sub.name}</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">
+            {getSubcontractorDisplayName(sub)}
+          </h1>
           <p className="text-sm text-slate-500">{sub.trade ?? 'No trade specified'}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center">
           {status && <StatusBadge status={status.status} />}
+          <CopyRequestLink subcontractorId={id} />
           <RequestUploadLink
             subcontractorId={id}
             subcontractorName={sub.name}

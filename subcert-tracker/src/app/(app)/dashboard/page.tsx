@@ -1,6 +1,15 @@
 import Link from 'next/link';
 import { format } from 'date-fns';
-import { AlertTriangle, CheckCircle2, Clock, FileWarning, Plus, Users } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ClipboardCheck,
+  FileWarning,
+  Mail,
+  Plus,
+  Send,
+  Users,
+} from 'lucide-react';
 import { ButtonLink } from '@/components/button-link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -14,19 +23,28 @@ import {
 import { StatusBadge } from '@/components/status-badge';
 import { createClient } from '@/lib/supabase/server';
 import { getOrCreateCompany } from '@/lib/data';
-import type { ComplianceStatus, DashboardStats } from '@/lib/types';
+import { getSubcontractorDisplayName } from '@/lib/subcontractor';
+import type { ComplianceStatus, PilotDashboardStats } from '@/lib/types';
 
-function computeStats(
+function computePilotStats(
   subs: { compliance_statuses: { status: ComplianceStatus } | null }[]
-): DashboardStats {
+): PilotDashboardStats {
   const statuses = subs.map((s) => s.compliance_statuses?.status ?? 'not_requested');
+  const needsActionStatuses: ComplianceStatus[] = [
+    'expiring_soon',
+    'expired',
+    'missing_wc',
+    'missing_gl',
+    'review_needed',
+  ];
+
   return {
     total: subs.length,
+    notRequested: statuses.filter((s) => s === 'not_requested').length,
+    requested: statuses.filter((s) => s === 'requested').length,
+    submitted: statuses.filter((s) => s === 'submitted').length,
     compliant: statuses.filter((s) => s === 'compliant').length,
-    expiringSoon: statuses.filter((s) => s === 'expiring_soon').length,
-    expired: statuses.filter((s) => s === 'expired').length,
-    reviewNeeded: statuses.filter((s) => s === 'review_needed').length,
-    missingCoverage: statuses.filter((s) => s === 'missing_wc' || s === 'missing_gl').length,
+    needsAction: statuses.filter((s) => needsActionStatuses.includes(s)).length,
   };
 }
 
@@ -41,39 +59,66 @@ export default async function DashboardPage() {
     .order('name');
 
   const subs = subcontractors ?? [];
-  const stats = computeStats(subs);
+  const stats = computePilotStats(subs);
 
   const statCards = [
     { label: 'Total subs', value: stats.total, icon: Users, color: 'text-slate-600' },
+    { label: 'Not requested', value: stats.notRequested, icon: ClipboardCheck, color: 'text-slate-500' },
+    { label: 'Requested', value: stats.requested, icon: Mail, color: 'text-blue-600' },
+    { label: 'Submitted', value: stats.submitted, icon: Send, color: 'text-indigo-600' },
     { label: 'Compliant', value: stats.compliant, icon: CheckCircle2, color: 'text-emerald-600' },
-    { label: 'Expiring soon', value: stats.expiringSoon, icon: Clock, color: 'text-amber-600' },
-    { label: 'Expired', value: stats.expired, icon: AlertTriangle, color: 'text-red-600' },
-    { label: 'Review needed', value: stats.reviewNeeded, icon: FileWarning, color: 'text-violet-600' },
     {
-      label: 'Missing coverage',
-      value: stats.missingCoverage,
-      icon: AlertTriangle,
-      color: 'text-orange-600',
+      label: 'Needs action',
+      value: stats.needsAction,
+      icon: FileWarning,
+      color: 'text-amber-600',
+      hint: 'Expired, missing coverage, expiring soon, or review needed',
     },
   ];
 
   const needsAttention = subs.filter((s) => {
     const status = s.compliance_statuses?.status;
-    return status && !['compliant', 'not_requested', 'requested'].includes(status);
+    return (
+      status &&
+      ['expiring_soon', 'expired', 'missing_wc', 'missing_gl', 'review_needed'].includes(status)
+    );
   });
+
+  const profileIncomplete =
+    !company?.primary_contact_name || !company?.email || !company?.certificate_holder_name;
 
   return (
     <div className="space-y-8 pb-20 md:pb-0">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
-          <p className="text-sm text-slate-500">Compliance overview for your subcontractors</p>
+          <p className="text-sm text-slate-500">Pilot summary for {company?.name}</p>
         </div>
-        <ButtonLink href="/subcontractors/new">
-          <Plus className="mr-2 h-4 w-4" />
-          Add subcontractor
-        </ButtonLink>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <ButtonLink href="/settings/company" variant="outline">
+            Company profile
+          </ButtonLink>
+          <ButtonLink href="/subcontractors/new">
+            <Plus className="mr-2 h-4 w-4" />
+            Add subcontractor
+          </ButtonLink>
+        </div>
       </div>
+
+      {profileIncomplete && (
+        <Card className="border-blue-200 bg-blue-50">
+          <CardContent className="flex items-start gap-3 pt-6 text-sm text-blue-800">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <p>
+              Complete your{' '}
+              <Link href="/settings/company" className="font-medium underline">
+                company profile
+              </Link>{' '}
+              before sending certificate requests to subcontractors.
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {statCards.map((card) => {
@@ -85,6 +130,9 @@ export default async function DashboardPage() {
                 <div>
                   <p className="text-2xl font-semibold">{card.value}</p>
                   <p className="text-sm text-slate-500">{card.label}</p>
+                  {'hint' in card && card.hint && (
+                    <p className="mt-0.5 text-xs text-slate-400">{card.hint}</p>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -99,7 +147,7 @@ export default async function DashboardPage() {
         <CardContent>
           {needsAttention.length === 0 ? (
             <p className="text-sm text-slate-500">
-              No urgent compliance issues. All subcontractors are on track.
+              No urgent compliance issues. Import or add subcontractors to get started.
             </p>
           ) : (
             <Table>
@@ -120,7 +168,7 @@ export default async function DashboardPage() {
                         href={`/subcontractors/${sub.id}`}
                         className="font-medium text-slate-900 hover:underline"
                       >
-                        {sub.name}
+                        {getSubcontractorDisplayName(sub)}
                       </Link>
                     </TableCell>
                     <TableCell className="text-slate-500">{sub.trade ?? '—'}</TableCell>

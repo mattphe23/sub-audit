@@ -13,6 +13,7 @@ import {
 import { StatusBadge } from '@/components/status-badge';
 import { createClient } from '@/lib/supabase/server';
 import { getOrCreateCompany } from '@/lib/data';
+import { getSubcontractorDisplayName } from '@/lib/subcontractor';
 
 export default async function AuditExportPage() {
   const supabase = await createClient();
@@ -70,7 +71,7 @@ export default async function AuditExportPage() {
                 <TableBody>
                   {subs.map((sub) => (
                     <TableRow key={sub.id}>
-                      <TableCell className="font-medium">{sub.name}</TableCell>
+                      <TableCell className="font-medium">{getSubcontractorDisplayName(sub)}</TableCell>
                       <TableCell className="text-slate-500">{sub.trade ?? '—'}</TableCell>
                       <TableCell>
                         {sub.compliance_statuses && (

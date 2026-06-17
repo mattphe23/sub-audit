@@ -9,7 +9,16 @@ create table if not exists public.companies (
   id uuid primary key default uuid_generate_v4(),
   user_id uuid not null references auth.users(id) on delete cascade,
   name text not null,
-  created_at timestamptz not null default now()
+  primary_contact_name text,
+  email text,
+  phone text,
+  trade_type text,
+  state text,
+  workers_comp_audit_month text,
+  certificate_holder_name text,
+  certificate_holder_address text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 -- Subcontractors
@@ -17,6 +26,7 @@ create table if not exists public.subcontractors (
   id uuid primary key default uuid_generate_v4(),
   company_id uuid not null references public.companies(id) on delete cascade,
   name text not null,
+  dba_name text,
   trade text,
   contact_name text,
   contact_email text,
@@ -108,6 +118,10 @@ $$ language plpgsql;
 
 create trigger subcontractors_updated_at
   before update on public.subcontractors
+  for each row execute function public.set_updated_at();
+
+create trigger companies_updated_at
+  before update on public.companies
   for each row execute function public.set_updated_at();
 
 create trigger coverage_records_updated_at

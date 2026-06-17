@@ -30,13 +30,23 @@ export interface Company {
   id: string;
   user_id: string;
   name: string;
+  primary_contact_name: string | null;
+  email: string | null;
+  phone: string | null;
+  trade_type: string | null;
+  state: string | null;
+  workers_comp_audit_month: string | null;
+  certificate_holder_name: string | null;
+  certificate_holder_address: string | null;
   created_at: string;
+  updated_at: string;
 }
 
 export interface Subcontractor {
   id: string;
   company_id: string;
   name: string;
+  dba_name: string | null;
   trade: string | null;
   contact_name: string | null;
   contact_email: string | null;
@@ -105,11 +115,26 @@ export interface SubcontractorWithStatus extends Subcontractor {
   compliance_statuses: ComplianceStatusRecord | null;
 }
 
-export interface DashboardStats {
+export interface PilotDashboardStats {
   total: number;
+  notRequested: number;
+  requested: number;
+  submitted: number;
   compliant: number;
-  expiringSoon: number;
-  expired: number;
-  reviewNeeded: number;
-  missingCoverage: number;
+  needsAction: number;
+}
+
+export interface CsvImportRow {
+  legal_business_name: string;
+  contact_name: string;
+  email: string;
+  phone: string;
+  trade: string;
+  dba_name?: string;
+  notes?: string;
+}
+
+export interface CsvImportPreviewRow extends CsvImportRow {
+  rowNumber: number;
+  errors: string[];
 }

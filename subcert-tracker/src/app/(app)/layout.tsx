@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/app-shell';
+import { PilotModeBanner } from '@/components/pilot-mode-banner';
 import { getOrCreateCompany } from '@/lib/data';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -9,5 +10,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     redirect('/login');
   }
 
-  return <AppShell companyName={company.name}>{children}</AppShell>;
+  return (
+    <AppShell companyName={company.name}>
+      <PilotModeBanner />
+      {children}
+    </AppShell>
+  );
 }

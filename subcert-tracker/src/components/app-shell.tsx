@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  Building2,
   ClipboardList,
   FileSearch,
   LayoutDashboard,
@@ -18,6 +19,7 @@ import { cn } from '@/lib/utils';
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/subcontractors', label: 'Subcontractors', icon: Users },
+  { href: '/settings/company', label: 'Company profile', icon: Building2 },
   { href: '/documents/review', label: 'Document Review', icon: FileSearch },
   { href: '/audit-export', label: 'Audit Export', icon: ClipboardList },
 ];

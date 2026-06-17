@@ -3,14 +3,20 @@ import { Shield } from 'lucide-react';
 import { PublicUploadForm } from '@/components/public-upload-form';
 import { createServiceClient } from '@/lib/supabase/admin';
 
-export default async function PublicUploadPage({
-  params,
-}: {
-  params: Promise<{ token: string }>;
-}) {
-  const { token } = await params;
+function ExpiredLinkMessage() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+      <div className="max-w-md text-center">
+        <h1 className="text-xl font-semibold text-slate-900">Link expired</h1>
+        <p className="mt-2 text-sm text-slate-500">
+          This upload link is no longer valid. Contact the contractor for a new request.
+        </p>
+      </div>
+    </div>
+  );
+}
 
-  let complianceRequest;
+async function loadComplianceRequest(token: string) {
   try {
     const admin = createServiceClient();
     const { data, error } = await admin
@@ -19,24 +25,28 @@ export default async function PublicUploadPage({
       .eq('token', token)
       .single();
 
-    if (error || !data) notFound();
-
-    if (data.status === 'expired' || new Date(data.expires_at) < new Date()) {
-      return (
-        <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-          <div className="max-w-md text-center">
-            <h1 className="text-xl font-semibold text-slate-900">Link expired</h1>
-            <p className="mt-2 text-sm text-slate-500">
-              This upload link is no longer valid. Contact the contractor for a new request.
-            </p>
-          </div>
-        </div>
-      );
-    }
-
-    complianceRequest = data;
+    if (error || !data) return null;
+    return data;
   } catch {
-    notFound();
+    return null;
+  }
+}
+
+export default async function PublicUploadPage({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+}) {
+  const { token } = await params;
+  const complianceRequest = await loadComplianceRequest(token);
+
+  if (!complianceRequest) notFound();
+
+  if (
+    complianceRequest.status === 'expired' ||
+    new Date(complianceRequest.expires_at) < new Date()
+  ) {
+    return <ExpiredLinkMessage />;
   }
 
   const subcontractorName = complianceRequest.subcontractors?.name ?? 'Subcontractor';

@@ -21,7 +21,8 @@ export async function GET() {
   const rows = subcontractors ?? [];
 
   const headers = [
-    'Subcontractor',
+    'Legal Business Name',
+    'DBA Name',
     'Trade',
     'Contact Name',
     'Contact Email',
@@ -38,6 +39,7 @@ export async function GET() {
     const status = row.compliance_statuses;
     return [
       row.name,
+      row.dba_name ?? '',
       row.trade ?? '',
       row.contact_name ?? '',
       row.contact_email ?? '',

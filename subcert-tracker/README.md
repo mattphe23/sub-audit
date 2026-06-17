@@ -46,13 +46,27 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Pilot workflow
+
+1. Complete your **Company profile** (`/settings/company`)
+2. Add subcontractors manually or **Import CSV** (`/subcontractors/import`)
+3. Use **Copy Request Link** on each sub to manually text/email the upload link
+4. Review uploaded COIs and enter WC/GL coverage details
+5. Export compliance records from **Audit Export**
+
+> Email and SMS sending are stubbed during the pilot. Use Copy Request Link instead.
+
+If upgrading an existing database, run `supabase/migrations/20260617_pilot_fields.sql`.
+
 ## Pages
 
 | Route | Description |
 |-------|-------------|
 | `/dashboard` | Compliance overview and stats |
+| `/settings/company` | Contractor company profile |
 | `/subcontractors` | List all subcontractors |
 | `/subcontractors/new` | Add subcontractor form |
+| `/subcontractors/import` | Bulk CSV import with preview |
 | `/subcontractors/[id]` | Detail, requests, coverage |
 | `/upload/[token]` | Public COI upload (no auth) |
 | `/documents/review` | Review uploaded documents |

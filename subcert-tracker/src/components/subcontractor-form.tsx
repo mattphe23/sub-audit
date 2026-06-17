@@ -35,49 +35,91 @@ export function SubcontractorForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Subcontractor details</CardTitle>
+        <CardTitle className="text-lg">Add subcontractor</CardTitle>
+        <p className="text-sm text-slate-500">Enter the sub&apos;s business and contact details.</p>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Company name *</Label>
-              <Input id="name" name="name" required placeholder="ABC Plumbing LLC" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="trade">Trade</Label>
-              <Input id="trade" name="trade" placeholder="Plumbing, Electrical, etc." />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="contact_name">Contact name</Label>
-              <Input id="contact_name" name="contact_name" placeholder="John Smith" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="contact_email">Contact email</Label>
+              <Label htmlFor="legal_business_name">Legal business name *</Label>
               <Input
-                id="contact_email"
-                name="contact_email"
-                type="email"
-                placeholder="john@abcplumbing.com"
+                id="legal_business_name"
+                name="legal_business_name"
+                required
+                placeholder="ABC Plumbing LLC"
+                className="text-base"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contact_phone">Contact phone</Label>
-              <Input id="contact_phone" name="contact_phone" placeholder="(555) 123-4567" />
+              <Label htmlFor="dba_name">DBA name</Label>
+              <Input id="dba_name" name="dba_name" placeholder="Optional trade name" className="text-base" />
             </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="notes">Notes</Label>
-            <Textarea id="notes" name="notes" placeholder="Project assignments, special requirements..." />
+            <div className="space-y-2">
+              <Label htmlFor="contact_name">Contact name *</Label>
+              <Input
+                id="contact_name"
+                name="contact_name"
+                required
+                placeholder="John Smith"
+                className="text-base"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email">Email *</Label>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                required
+                placeholder="john@abcplumbing.com"
+                className="text-base"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="phone">Phone *</Label>
+              <Input
+                id="phone"
+                name="phone"
+                type="tel"
+                required
+                placeholder="(555) 123-4567"
+                className="text-base"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="trade">Trade *</Label>
+              <Input
+                id="trade"
+                name="trade"
+                required
+                placeholder="Plumbing, electrical, drywall..."
+                className="text-base"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="notes">Notes</Label>
+              <Textarea
+                id="notes"
+                name="notes"
+                placeholder="Project, crew size, special requirements..."
+                rows={3}
+              />
+            </div>
           </div>
 
           {error && <p className="text-sm text-red-600">{error}</p>}
 
-          <div className="flex gap-3">
-            <Button type="submit" disabled={loading}>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button type="submit" disabled={loading} className="w-full sm:w-auto">
               {loading ? 'Saving...' : 'Add subcontractor'}
             </Button>
-            <Button type="button" variant="outline" onClick={() => router.back()}>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full sm:w-auto"
+              onClick={() => router.back()}
+            >
               Cancel
             </Button>
           </div>
