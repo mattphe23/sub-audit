@@ -1,7 +1,5 @@
 # Dependencies
 node_modules/
-.pnp
-.pnp.js
 
 # Environment
 .env
@@ -11,6 +9,8 @@ node_modules/
 # Build outputs
 dist/
 build/
+.next/
+out/
 .vite/
 
 # Logs
@@ -19,10 +19,6 @@ logs/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-
-# Prisma
-client/src/generated/
-server/src/generated/
 
 # Editor
 .vscode/
@@ -42,3 +38,4 @@ coverage/
 
 # Misc
 .turbo/
+*.tsbuildinfo
