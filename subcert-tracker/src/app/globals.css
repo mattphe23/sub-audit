@@ -128,3 +128,62 @@
     @apply font-sans;
   }
 }
+
+/* Audit Defense Report — print stylesheet */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  header,
+  aside,
+  nav.fixed {
+    display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  body {
+    background: white !important;
+    font-size: 10pt;
+  }
+
+  .audit-defense-report {
+    padding: 0 !important;
+  }
+
+  .audit-defense-report .report-summary-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 0.5rem !important;
+  }
+
+  .audit-defense-report .report-table {
+    font-size: 8pt !important;
+  }
+
+  .audit-defense-report .report-table th,
+  .audit-defense-report .report-table td {
+    padding: 4px 6px !important;
+  }
+
+  .audit-defense-report .report-disclaimer {
+    margin-top: 1.5rem;
+    font-size: 8pt;
+    page-break-inside: avoid;
+  }
+
+  .audit-defense-report .report-company-block {
+    page-break-inside: avoid;
+  }
+}
+
+.print-only {
+  display: none;
+}

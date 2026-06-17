@@ -21,7 +21,7 @@ const navItems = [
   { href: '/subcontractors', label: 'Subcontractors', icon: Users },
   { href: '/settings/company', label: 'Company profile', icon: Building2 },
   { href: '/documents/review', label: 'Document Review', icon: FileSearch },
-  { href: '/audit-export', label: 'Audit Export', icon: ClipboardList },
+  { href: '/audit-export', label: 'Audit Report', icon: ClipboardList },
 ];
 
 export function AppShell({

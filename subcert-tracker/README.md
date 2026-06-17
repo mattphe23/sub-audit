@@ -70,7 +70,7 @@ If upgrading an existing database, run `supabase/migrations/20260617_pilot_field
 | `/subcontractors/[id]` | Detail, requests, coverage |
 | `/upload/[token]` | Public COI upload (no auth) |
 | `/documents/review` | Review uploaded documents |
-| `/audit-export` | Preview and CSV export |
+| `/audit-export` | Audit Defense Report with CSV export |
 
 ## Compliance Statuses
 

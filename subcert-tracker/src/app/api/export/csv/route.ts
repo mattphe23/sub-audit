@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getOrCreateCompany } from '@/lib/data';
-import { COMPLIANCE_STATUS_LABELS } from '@/lib/types';
+import {
+  AUDIT_REPORT_CSV_HEADERS,
+  auditRowToCsv,
+  buildAuditReportRows,
+} from '@/lib/audit-report';
+import type { ComplianceStatusRecord, CoverageRecord, Subcontractor } from '@/lib/types';
 import { format } from 'date-fns';
 
 export async function GET() {
@@ -18,50 +23,56 @@ export async function GET() {
     .eq('company_id', company.id)
     .order('name');
 
-  const rows = subcontractors ?? [];
+  const subs = (subcontractors ?? []) as (Subcontractor & {
+    compliance_statuses: ComplianceStatusRecord | null;
+  })[];
 
-  const headers = [
-    'Legal Business Name',
-    'DBA Name',
-    'Trade',
-    'Contact Name',
-    'Contact Email',
-    'Contact Phone',
-    'Compliance Status',
-    'WC Status',
-    'GL Status',
-    'WC Expiration',
-    'GL Expiration',
-    'Last Updated',
-  ];
+  const subIds = subs.map((s) => s.id);
 
-  const csvRows = rows.map((row) => {
-    const status = row.compliance_statuses;
-    return [
-      row.name,
-      row.dba_name ?? '',
-      row.trade ?? '',
-      row.contact_name ?? '',
-      row.contact_email ?? '',
-      row.contact_phone ?? '',
-      status
-        ? COMPLIANCE_STATUS_LABELS[status.status as keyof typeof COMPLIANCE_STATUS_LABELS]
-        : '',
-      status?.wc_status ?? '',
-      status?.gl_status ?? '',
-      status?.wc_expiration ? format(new Date(status.wc_expiration), 'yyyy-MM-dd') : '',
-      status?.gl_expiration ? format(new Date(status.gl_expiration), 'yyyy-MM-dd') : '',
-      status?.last_updated ? format(new Date(status.last_updated), 'yyyy-MM-dd HH:mm') : '',
-    ];
+  const [{ data: coverageRecords }, { data: documents }] = await Promise.all([
+    subIds.length > 0
+      ? supabase.from('coverage_records').select('*').in('subcontractor_id', subIds)
+      : Promise.resolve({ data: [] as CoverageRecord[] }),
+    subIds.length > 0
+      ? supabase
+          .from('documents')
+          .select('subcontractor_id, uploaded_at')
+          .in('subcontractor_id', subIds)
+          .order('uploaded_at', { ascending: false })
+      : Promise.resolve({ data: [] as { subcontractor_id: string; uploaded_at: string }[] }),
+  ]);
+
+  const coverageBySub = new Map<string, CoverageRecord[]>();
+  for (const record of coverageRecords ?? []) {
+    const existing = coverageBySub.get(record.subcontractor_id) ?? [];
+    existing.push(record);
+    coverageBySub.set(record.subcontractor_id, existing);
+  }
+
+  const lastDocumentBySub = new Map<string, string>();
+  for (const doc of documents ?? []) {
+    if (!lastDocumentBySub.has(doc.subcontractor_id)) {
+      lastDocumentBySub.set(doc.subcontractor_id, doc.uploaded_at);
+    }
+  }
+
+  const rows = buildAuditReportRows({
+    company,
+    subcontractors: subs,
+    coverageBySub,
+    lastDocumentBySub,
   });
 
   const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
-  const csv = [headers, ...csvRows].map((r) => r.map(escape).join(',')).join('\n');
+  const csvRows = rows.map(auditRowToCsv);
+  const csv = [AUDIT_REPORT_CSV_HEADERS, ...csvRows]
+    .map((r) => r.map(escape).join(','))
+    .join('\n');
 
   return new NextResponse(csv, {
     headers: {
       'Content-Type': 'text/csv',
-      'Content-Disposition': `attachment; filename="subcert-audit-export-${format(new Date(), 'yyyy-MM-dd')}.csv"`,
+      'Content-Disposition': `attachment; filename="audit-defense-report-${format(new Date(), 'yyyy-MM-dd')}.csv"`,
     },
   });
 }
